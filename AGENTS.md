@@ -35,7 +35,6 @@ This repo is part of the [MUXI ecosystem](https://github.com/muxi-ai/muxi/blob/m
 5. Move to install location (`~/.local/bin` or `/usr/local/bin`)
 6. Configure PATH in shell rc file
 7. Fire-and-forget telemetry ping
-8. Optional email opt-in prompt
 
 ## Key Design Decisions
 

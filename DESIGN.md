@@ -34,19 +34,6 @@ Welcome to MUXI installer!
 
 ✓ Installation complete!
 
-────────────────────────────────────────────────────────────
-→ STAY IN THE LOOP
-────────────────────────────────────────────────────────────
-Get security alerts, release notes, and early access to new features.
-(low volume, unsubscribe anytime)
-
-Email [Enter to skip]: user@example.com
-
-Email: user@example.com
-
-✓ Subscribed! Check your inbox for a welcome email.
-────────────────────────────────────────────────────────────
-
 Next steps:
   1. Initialize the server:
      muxi-server init
@@ -127,25 +114,7 @@ Config directory: `~/.muxi/`
 - **24-hour geo cache** in `~/.muxi/geo.json`
 - **Opt-out** via `MUXI_TELEMETRY=0` env var or `telemetry: false` in config
 
-### 7. Email Opt-in
-
-**Endpoint**: `https://capture.muxi.org/v1/optin/`
-
-**Payload**:
-```json
-{
-  "email": "user@example.com",
-  "machine_id": "uuid"
-}
-```
-
-**UI Flow**:
-- Prompt: `Email [Enter to skip]: `
-- After input, line is replaced with `Email: user@example.com` or `Email: Skipped`
-- Success message: `✓ Subscribed! Check your inbox for a welcome email.`
-- Writes `email_optin: true` to `~/.muxi/config.yaml`
-
-### 8. PATH Management
+### 7. PATH Management
 
 - Detects shell type (bash, zsh, fish)
 - Appends to appropriate config file:
@@ -153,7 +122,7 @@ Config directory: `~/.muxi/`
   - zsh: `~/.zshrc`
   - fish: `~/.config/fish/config.fish`
 
-### 9. Command-Line Flags
+### 8. Command-Line Flags
 
 | Flag | Description |
 |------|-------------|
@@ -161,7 +130,7 @@ Config directory: `~/.muxi/`
 | `--cli-only` | Install CLI only (no server) |
 | `--dry-run` | Download but don't move to install dir (testing) |
 
-### 10. Error Handling
+### 9. Error Handling
 
 - Checks for `curl` availability
 - Validates platform support (darwin, linux)
@@ -169,7 +138,7 @@ Config directory: `~/.muxi/`
 - Reports download failures with telemetry
 - Cleans up temp directory on exit (`trap`)
 
-### 11. Non-Interactive Mode
+### 10. Non-Interactive Mode
 
 Triggered by:
 - `--non-interactive` flag
@@ -178,13 +147,12 @@ Triggered by:
 Behavior:
 - Skips banner and welcome message
 - Skips component selection (uses default: Server + CLI)
-- Skips email opt-in prompt
 
 ## File Structure
 
 ```
 ~/.muxi/
-├── config.yaml     # Main config (machine_id, telemetry, email_optin)
+├── config.yaml     # Main config (machine_id, telemetry, geo)
 ├── geo.json        # Cached geo data (24h TTL)
 └── cli/
     └── profiles.yaml   # CLI server profiles (created by muxi-server init)
@@ -201,7 +169,6 @@ Created on first install:
 machine_id: 90bbde51-ef4e-41c9-8ec2-8e270bbbec66
 telemetry: true
 geo: US  # Country code from IP geolocation
-email_optin: true  # Added if user subscribes
 ```
 
 ### cli/profiles.yaml

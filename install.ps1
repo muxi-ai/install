@@ -205,29 +205,6 @@ function Send-Telemetry {
     } -ArgumentList "$TelemetryUrl/v1/telemetry/", $payload | Out-Null
 }
 
-# Send optin (async)
-function Send-Optin {
-    param($Email, $InstallServer)
-
-    $geo = Get-GeoInfo
-    $installed = if ($InstallServer) { "all" } else { "cli" }
-
-    $payload = @{
-        email = $Email
-        machine_id = $script:MachineId
-        ip = $geo.ip
-        country = $geo.country_code
-        installed = $installed
-    } | ConvertTo-Json
-
-    Start-Job -ScriptBlock {
-        param($url, $body)
-        try {
-            Invoke-RestMethod -Uri $url -Method Post -Body $body -ContentType "application/json" -TimeoutSec 5 | Out-Null
-        } catch {}
-    } -ArgumentList "$TelemetryUrl/v1/optin/", $payload | Out-Null
-}
-
 # Write a key-value pair to config.yaml (create/update)
 function Set-ConfigValue {
     param($Key, $Value)
@@ -377,33 +354,6 @@ if ($currentPath -notlike "*$InstallDir*") {
     [Environment]::SetEnvironmentVariable("Path", "$currentPath;$InstallDir", "User")
     $env:Path = "$env:Path;$InstallDir"
     $script:PathUpdated = $true
-}
-
-# Email opt-in (interactive only)
-if (-not $NonInteractive) {
-    $line = "─" * 60
-    Write-Host $line
-    Write-Host "${Arrow} STAY IN THE LOOP"
-    Write-Host $line
-    Write-Host "Get security alerts, release notes, and early access to new features."
-    Write-Host "(low volume, unsubscribe anytime)"
-    Write-Host ""
-    $email = Read-Host "Email [Enter to skip]"
-
-    if ($email) {
-        Write-Host "Email: $email"
-        Write-Host ""
-        Send-Optin -Email $email -InstallServer $InstallServer
-
-        # Update config
-        Add-Content -Path $ConfigFile -Value "email_optin: true"
-
-        Write-Host "${Check} Subscribed! Check your inbox for a welcome email."
-    } else {
-        Write-Host "Email: Skipped"
-    }
-    Write-Host $line
-    Write-Host ""
 }
 
 # Quickstart video prompt (headed machines only)

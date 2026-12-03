@@ -42,7 +42,6 @@ CHECK="${GREEN}✓${NC}"
 CROSS="${RED}✗${NC}"
 ARROW="${BLUE}→${NC}"
 BULLET="•"
-LINE="────────────────────────────────────────────────────────────"
 
 # Spinner function - runs command with spinner
 # Usage: spin "message" command [args...]
@@ -323,35 +322,6 @@ EOF
         -d "$payload" >/dev/null 2>&1 &)
 }
 
-# Send optin
-send_optin() {
-    local email=$1
-
-    local geo=$(get_geo)
-    local ip=$(echo "$geo" | grep -o '"ip":"[^"]*"' | cut -d'"' -f4)
-    local country=$(echo "$geo" | grep -o '"country_code":"[^"]*"' | cut -d'"' -f4)
-
-    # Determine install type
-    local installed="cli"
-    [ "$INSTALL_SERVER" = "1" ] && installed="all"
-
-    local payload=$(cat <<EOF
-{
-  "email": "$email",
-  "machine_id": "$MACHINE_ID",
-  "ip": "$ip",
-  "country": "$country",
-  "installed": "$installed"
-}
-EOF
-)
-
-    # Fire and forget (subshell survives script exit)
-    (curl -sL -X POST "$TELEMETRY_URL/v1/optin/" \
-        -H "Content-Type: application/json" \
-        -d "$payload" >/dev/null 2>&1 &)
-}
-
 # Write config
 write_config() {
     local key=$1
@@ -575,33 +545,6 @@ if [[ ":$PATH:" != *":$INSTALL_DIR:"* ]]; then
         fi
         PATH_UPDATED=1
     fi
-fi
-
-# ============================================================
-# EMAIL OPTIN (interactive only)
-# ============================================================
-if [ "$NON_INTERACTIVE" = "0" ]; then
-    echo "$LINE"
-    echo -e "${ARROW} STAY IN THE LOOP"
-    echo "$LINE"
-    echo "Get security alerts, release notes, and early access to new features."
-    echo "(low volume, unsubscribe anytime)"
-    echo ""
-    read -rp "Email [Enter to skip]: " USER_EMAIL < "$TTY_INPUT"
-
-    # Replace prompt line with clean output
-    printf "\033[1A\033[K"  # Move up and clear line
-    if [ -n "$USER_EMAIL" ]; then
-        echo "Email: $USER_EMAIL"
-        echo ""
-        send_optin "$USER_EMAIL"
-        write_config "email_optin" "true"
-        echo -e "${CHECK} Subscribed! Check your inbox for a welcome email."
-    else
-        echo "Email: Skipped"
-    fi
-    echo "$LINE"
-    echo ""
 fi
 
 # ============================================================
