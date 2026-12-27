@@ -4,6 +4,9 @@ on:
   push:
     branches: [rc]
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-latest
